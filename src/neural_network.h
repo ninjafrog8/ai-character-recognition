@@ -1,9 +1,10 @@
+#include "math.h"
 #include <array>
+#include <cassert>
 #include <cstddef>
-#include <cstdint>
 #include <iostream>
-#include <iterator>
 #include <span>
+#include <stdexcept>
 #include <vector>
 
 enum ActivationFunction {
@@ -18,7 +19,6 @@ constexpr std::array<size_t, NUM_HIDDEN_LAYERS> HIDDEN_LAYER_WIDTHS = {
     128,
     64};
 constexpr size_t NUM_OUTPUTS = 10;
-// constexpr size_t MAX_NODES = 200;
 
 constexpr std::array<size_t, NUM_HIDDEN_LAYERS + 2> GET_LAYER_WIDTHS() {
 	std::array<size_t, NUM_HIDDEN_LAYERS + 2> widths;
@@ -34,7 +34,19 @@ constexpr std::array<size_t, NUM_HIDDEN_LAYERS + 2> GET_LAYER_WIDTHS() {
 struct Node {
 	std::vector<float> weights{};
 	float bias;
-	float output;
+
+	float feed(const std::span<const float> input) const {
+
+		if (input.size() != weights.size()) {
+			throw new std::length_error("Input size does not match weight size");
+		}
+
+		float sum = bias;
+		for (int i = 0; i < input.size(); i++) {
+			sum += weights[i] * input[i];
+		}
+		return sum;
+	}
 };
 
 struct Layer {
@@ -52,36 +64,63 @@ struct Layer {
 			node.weights.resize(previous_width);
 		}
 	}
+
+	std::vector<float> feed(const std::span<const float> input) {
+		std::vector<float> output{};
+		for (Node &node : nodes) {
+			output.push_back(node.feed(input));
+		}
+
+		switch (activation_function) {
+		case ActivationFunction::None:
+			break;
+		case ActivationFunction::SoftMax:
+			math::softmax(output);
+			break;
+		case ActivationFunction::ReLU:
+			for (float &x : output) {
+				x = math::relu(x);
+			}
+			break;
+		}
+		return output;
+	}
 };
 
 struct NeuralNetwork {
-	std::array<Layer, NUM_HIDDEN_LAYERS> hidden_layers{};
-	Layer output_layer{};
+	std::array<Layer, NUM_HIDDEN_LAYERS + 1> layers{};
 
 	NeuralNetwork() {
 		for (size_t i = 0; i < NUM_HIDDEN_LAYERS; i++) {
-			hidden_layers[i] = Layer{
+			layers[i] = Layer{
 			    ActivationFunction::ReLU,
 			    i + 1};
 		}
 
-		output_layer = Layer{
+		layers[NUM_HIDDEN_LAYERS] = Layer{
 		    ActivationFunction::SoftMax,
 		    NUM_HIDDEN_LAYERS + 1};
 	};
 
-	void print_current_outputs() {
-		for (size_t i = 0; i < NUM_HIDDEN_LAYERS; i++) {
+	void print_current_network() {
+		for (size_t i = 0; i < layers.size(); i++) {
 
-			for (size_t j = 0; j < HIDDEN_LAYER_WIDTHS[i]; j++) {
-				std::cout << hidden_layers[i].nodes[j].output << " ";
+			for (Node &node : layers[i].nodes) {
+				std::cout << node.bias << " ";
 			}
 			std::cout << "\n\n";
 		}
+	}
 
-		for (size_t j = 0; j < NUM_OUTPUTS; j++) {
-			std::cout << output_layer.nodes[j].output << " ";
+	std::array<float, NUM_OUTPUTS> feed(const std::span<const float, NUM_INPUTS> input) {
+		std::vector<float> last_output = layers[0].feed(input);
+		for (size_t i = 1; i < layers.size(); i++) {
+			last_output = layers[i].feed(last_output);
 		}
-		std::cout << "\n";
+		std::array<float, NUM_OUTPUTS> out;
+		for (int i = 0; i < last_output.size(); i++) {
+			out[i] = last_output[i];
+		}
+		return out;
 	}
 };
