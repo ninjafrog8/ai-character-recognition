@@ -4,6 +4,7 @@
 #include <iostream>
 #include <iterator>
 #include <span>
+#include <vector>
 
 enum ActivationFunction {
 	None,
@@ -17,22 +18,40 @@ constexpr std::array<size_t, NUM_HIDDEN_LAYERS> HIDDEN_LAYER_WIDTHS = {
     128,
     64};
 constexpr size_t NUM_OUTPUTS = 10;
-constexpr size_t MAX_NODES = 200;
+// constexpr size_t MAX_NODES = 200;
+
+constexpr std::array<size_t, NUM_HIDDEN_LAYERS + 2> GET_LAYER_WIDTHS() {
+	std::array<size_t, NUM_HIDDEN_LAYERS + 2> widths;
+
+	widths[0] = NUM_INPUTS;
+	for (size_t i = 0; i < NUM_HIDDEN_LAYERS; ++i) {
+		widths[i + 1] = HIDDEN_LAYER_WIDTHS[i];
+	}
+	widths[NUM_HIDDEN_LAYERS + 1] = NUM_OUTPUTS;
+	return widths;
+}
 
 struct Node {
-	std::array<float, MAX_NODES> weights{};
+	std::vector<float> weights{};
 	float bias;
 	float output;
 };
 
 struct Layer {
-	std::array<Node, MAX_NODES> nodes{};
-	size_t num_nodes;
-
+	std::vector<Node> nodes{};
 	ActivationFunction activation_function;
 
 	Layer() = default;
-	Layer(size_t width, ActivationFunction activation_function) : num_nodes(width), activation_function(activation_function) {}
+	Layer(ActivationFunction activation_function, size_t layer_number) : activation_function(activation_function) {
+
+		size_t width = GET_LAYER_WIDTHS()[layer_number];
+		size_t previous_width = GET_LAYER_WIDTHS()[layer_number - 1];
+
+		nodes.resize(width);
+		for (Node &node : nodes) {
+			node.weights.resize(previous_width);
+		}
+	}
 };
 
 struct NeuralNetwork {
@@ -42,13 +61,13 @@ struct NeuralNetwork {
 	NeuralNetwork() {
 		for (size_t i = 0; i < NUM_HIDDEN_LAYERS; i++) {
 			hidden_layers[i] = Layer{
-			    HIDDEN_LAYER_WIDTHS[i],
-			    ActivationFunction::ReLU};
+			    ActivationFunction::ReLU,
+			    i + 1};
 		}
 
 		output_layer = Layer{
-		    NUM_OUTPUTS,
-		    ActivationFunction::SoftMax};
+		    ActivationFunction::SoftMax,
+		    NUM_HIDDEN_LAYERS + 1};
 	};
 
 	void print_current_outputs() {
