@@ -1,5 +1,6 @@
 
 #include "cmath"
+#include <cmath>
 #include <span>
 
 namespace math {
@@ -7,7 +8,15 @@ inline float relu(float input) {
 	return std::fmax(input, 0.0f);
 }
 
-inline void softmax(std::span<float> input) {
+inline void softmax(const std::span<float> input) {
+	float sum = 0.0;
+	for (float &x : input) {
+		x = std::exp(x);
+		sum += x;
+	}
+	for (float &x : input) {
+		x /= sum;
+	}
 }
 
 inline float randf() {
