@@ -32,7 +32,7 @@ constexpr std::array<size_t, NUM_HIDDEN_LAYERS + 2> GET_LAYER_WIDTHS() {
 }
 
 struct Node {
-	std::vector<float> weights{};
+	std::vector<float> weights;
 	float bias;
 
 	float feed(const std::span<const float> input) const {
@@ -61,7 +61,11 @@ struct Layer {
 
 		nodes.resize(width);
 		for (Node &node : nodes) {
+			node.bias = 0.01f;
 			node.weights.resize(previous_width);
+			for (float &w : node.weights) {
+				w = (math::randf() * 0.087f * 2.0f) - 0.087f;
+			}
 		}
 	}
 
@@ -103,10 +107,20 @@ struct NeuralNetwork {
 	};
 
 	void print_current_network() {
+		std::cout << "biases\n";
 		for (size_t i = 0; i < layers.size(); i++) {
 
 			for (Node &node : layers[i].nodes) {
 				std::cout << node.bias << " ";
+			}
+			std::cout << "\n\n";
+		}
+
+		std::cout << "weights (for first node of each layer) \n";
+		for (size_t i = 0; i < layers.size(); i++) {
+
+			for (const float w : layers[i].nodes[0].weights) {
+				std::cout << w << " ";
 			}
 			std::cout << "\n\n";
 		}
