@@ -34,8 +34,11 @@ constexpr std::array<size_t, NUM_HIDDEN_LAYERS + 2> GET_LAYER_WIDTHS() {
 struct Node {
 	std::vector<float> weights;
 	float bias;
+	float raw_output;
+	float output;
+	float error_delta;
 
-	float feed(const std::span<const float> input) const {
+	float feed_raw(const std::span<const float> input) {
 
 		if (input.size() != weights.size()) {
 			throw new std::length_error("Input size does not match weight size");
@@ -45,6 +48,8 @@ struct Node {
 		for (int i = 0; i < input.size(); i++) {
 			sum += weights[i] * input[i];
 		}
+
+		raw_output = sum;
 		return sum;
 	}
 };
@@ -72,7 +77,7 @@ struct Layer {
 	std::vector<float> feed(const std::span<const float> input) {
 		std::vector<float> output{};
 		for (Node &node : nodes) {
-			output.push_back(node.feed(input));
+			output.push_back(node.feed_raw(input));
 		}
 
 		switch (activation_function) {
@@ -87,11 +92,16 @@ struct Layer {
 			}
 			break;
 		}
+		for (size_t i = 0; i < nodes.size(); i++) {
+			nodes[i].output = output[i];
+		}
+
 		return output;
 	}
 };
 
 struct NeuralNetwork {
+	std::array<float, NUM_INPUTS> input{};
 	std::array<Layer, NUM_HIDDEN_LAYERS + 1> layers{};
 
 	NeuralNetwork() {
@@ -126,8 +136,10 @@ struct NeuralNetwork {
 		}
 	}
 
-	std::array<float, NUM_OUTPUTS> feed(const std::span<const float, NUM_INPUTS> input) {
-		std::vector<float> last_output = layers[0].feed(input);
+	std::array<float, NUM_OUTPUTS> feed(const std::span<const float, NUM_INPUTS> input_view) {
+		std::copy(input_view.begin(), input_view.end(), input.begin());
+
+		std::vector<float> last_output = layers[0].feed(input_view);
 		for (size_t i = 1; i < layers.size(); i++) {
 			last_output = layers[i].feed(last_output);
 		}
