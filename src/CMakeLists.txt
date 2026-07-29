@@ -15,7 +15,6 @@
 
 add_executable(application
     "main.cpp"
-    "neural_network.h"
 )
 
 target_link_libraries(application PRIVATE SDL3::SDL3)
