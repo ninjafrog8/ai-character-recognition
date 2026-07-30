@@ -15,7 +15,8 @@ enum ActivationFunction {
 	SoftMax
 };
 
-constexpr size_t NUM_INPUTS = 28 * 28;
+constexpr size_t GRID_SIZE = 28;
+constexpr size_t NUM_INPUTS = GRID_SIZE * GRID_SIZE;
 constexpr size_t NUM_HIDDEN_LAYERS = 2;
 constexpr std::array<size_t, NUM_HIDDEN_LAYERS> HIDDEN_LAYER_WIDTHS = {
     128,
