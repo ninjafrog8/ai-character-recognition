@@ -24,7 +24,7 @@ inline void draw_grid(const std::span<const float, NUM_INPUTS> data, Renderer &r
 
 			SDL_FRect rect = {x * SIZE_WIDTH, y * SIZE_HEIGHT, SIZE_WIDTH, SIZE_HEIGHT};
 			SDL_SetRenderDrawColor(renderer.renderer, val, val, val, val);
-			SDL_RenderRect(renderer.renderer, &rect);
+			SDL_RenderFillRect(renderer.renderer, &rect);
 
 			i++;
 		}
