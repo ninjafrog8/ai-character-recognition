@@ -1,6 +1,7 @@
 #include "SDL3/SDL_render.h"
 #include "SDL3/SDL_video.h"
 #include "draw.h"
+#include "io.h"
 #include "neural_network.h"
 #include "train.h"
 #include <SDL3/SDL.h>
@@ -10,7 +11,7 @@
 int main(int argc, char *argv[]) {
 
 	int width = 320;
-	int height = 240;
+	int height = 320;
 
 	std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)>
 	    window{nullptr, SDL_DestroyWindow};
@@ -35,6 +36,7 @@ int main(int argc, char *argv[]) {
 	};
 
 	NeuralNetwork nn = NeuralNetwork{};
+	load(nn);
 
 	nn.print_current_network();
 
@@ -44,20 +46,22 @@ int main(int argc, char *argv[]) {
 		inp[i] = 1.0f;
 	}
 
-	for (int i = 0; i < 100; i++) {
-
-		for (float x : nn.feed(inp)) {
-			std::cout << x << " ";
-		}
-		std::cout << "\n";
-
-		std::array<float, NUM_OUTPUTS> outcome = nn.feed(inp);
-
-		train_classification(4, outcome, nn);
-
-		draw_grid(inp, r);
-		// nn.print_current_network();
-	}
+	// for (int i = 0; i < 100; i++) {
+	//
+	// 	for (float x : nn.feed(inp)) {
+	// 		std::cout << x << " ";
+	// 	}
+	// 	std::cout << "\n";
+	//
+	// 	std::array<float, NUM_OUTPUTS> outcome = nn.feed(inp);
+	//
+	// 	train_classification(4, outcome, nn);
+	//
+	// 	draw_grid(inp, r);
+	// 	// nn.print_current_network();
+	// }
+	//
+	// save(nn);
 
 	for (float x : nn.feed(inp)) {
 		std::cout << x << " ";
