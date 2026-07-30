@@ -44,7 +44,7 @@ struct Node {
 	float feed_raw(const std::span<const float> input) {
 
 		if (input.size() != weights.size()) {
-			throw new std::length_error("Input size does not match weight size");
+			throw std::length_error("Input size does not match weight size");
 		}
 
 		float sum = bias;
