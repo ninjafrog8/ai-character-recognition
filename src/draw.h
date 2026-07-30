@@ -10,7 +10,7 @@ struct Renderer {
 	int height;
 };
 
-inline void draw_grid(std::span<float, NUM_INPUTS> data, Renderer &renderer) {
+inline void draw_grid(const std::span<const float, NUM_INPUTS> data, Renderer &renderer) {
 
 	SDL_RenderClear(renderer.renderer);
 

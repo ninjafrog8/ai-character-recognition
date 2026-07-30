@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <vector>
 
-constexpr float LEARNING_RATE = 0.1f;
+constexpr float LEARNING_RATE = 0.01f;
 
 inline void modify_node(Node &node, std::span<float> input) {
 	if (node.weights.size() != input.size()) {
