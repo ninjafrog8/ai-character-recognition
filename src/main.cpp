@@ -1,17 +1,26 @@
+#include "SDL3/SDL_keyboard.h"
+#include "SDL3/SDL_mouse.h"
 #include "SDL3/SDL_render.h"
+#include "SDL3/SDL_scancode.h"
 #include "SDL3/SDL_video.h"
 #include "draw.h"
 #include "io.h"
 #include "neural_network.h"
 #include "train.h"
 #include <SDL3/SDL.h>
+#include <algorithm>
 #include <iostream>
 #include <memory.h>
 
 int main(int argc, char *argv[]) {
 
-	int width = 320;
-	int height = 320;
+	if (!SDL_Init(SDL_INIT_VIDEO)) {
+		std::cout << "SDL_Init failed: " << SDL_GetError() << "\n";
+		return 1;
+	}
+
+	int width = 960;
+	int height = 960;
 
 	std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)>
 	    window{nullptr, SDL_DestroyWindow};
@@ -42,44 +51,79 @@ int main(int argc, char *argv[]) {
 
 	std::array<float, NUM_INPUTS> inp = {};
 
-	for (int i = 0; i < inp.size(); i++) {
-		inp[i] = 1.0f;
-	}
-
-	// for (int i = 0; i < 100; i++) {
-	//
-	// 	for (float x : nn.feed(inp)) {
-	// 		std::cout << x << " ";
-	// 	}
-	// 	std::cout << "\n";
-	//
-	// 	std::array<float, NUM_OUTPUTS> outcome = nn.feed(inp);
-	//
-	// 	train_classification(4, outcome, nn);
-	//
-	// 	draw_grid(inp, r);
-	// 	// nn.print_current_network();
-	// }
-	//
-	// save(nn);
-
-	for (float x : nn.feed(inp)) {
-		std::cout << x << " ";
-	}
-
+	bool last_space_state = false;
 	while (true) {
-
-		SDL_GetWindowSizeInPixels(window.get(), &r.width, &r.height);
-
-		draw_grid(inp, r);
 
 		SDL_Event event;
 		SDL_AppResult result;
 
 		while (SDL_PollEvent(&event)) {
 			if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED) {
+				SDL_Quit();
 				return 0;
 			}
 		}
+
+		SDL_GetWindowSizeInPixels(window.get(), &r.width, &r.height);
+
+		float x;
+		float y;
+		SDL_MouseButtonFlags mouse_state = SDL_GetMouseState(&x, &y);
+
+		const bool *key_states = SDL_GetKeyboardState(nullptr);
+
+		int xx = std::floor((x / static_cast<float>(r.width)) * GRID_SIZE);
+		int yy = std::floor((y / static_cast<float>(r.height)) * GRID_SIZE);
+
+		xx = std::clamp(xx, 0, (int)GRID_SIZE - 1);
+		yy = std::clamp(yy, 0, (int)GRID_SIZE - 1);
+
+		if ((mouse_state & 0b1) == 0b1) {
+			const float RADIUS = 1.5;
+			for (int dx = -RADIUS; dx <= RADIUS; dx++) {
+				for (int dy = -RADIUS; dy <= RADIUS; dy++) {
+					int px = std::clamp(xx + dx, 0, (int)GRID_SIZE - 1);
+					int py = std::clamp(yy + dy, 0, (int)GRID_SIZE - 1);
+
+					float strength = (float)RADIUS * 1.3f - std::sqrt((float)dx * (float)dx + (float)dy * (float)dy);
+					strength /= (float)RADIUS;
+					strength = std::clamp(strength, 0.0f, 1.0f);
+
+					size_t pos = px + py * GRID_SIZE;
+					inp[pos] = std::max(inp[pos], strength);
+				}
+			}
+		}
+
+		if (key_states[SDL_SCANCODE_R]) {
+			inp = {};
+		}
+
+		if (key_states[SDL_SCANCODE_E]) {
+			inp[xx + yy * GRID_SIZE] = 0.0f;
+		}
+
+		bool current_space_state = key_states[SDL_SCANCODE_SPACE];
+		if (current_space_state && !last_space_state) {
+			std::array<float, NUM_OUTPUTS> outcome = nn.feed(inp);
+
+			float max_x = 0.0f;
+			int predicted_answer = -1;
+			for (int i = 0; i < NUM_OUTPUTS; i++) {
+				float x = outcome[i];
+				std::cout << x << " ";
+				if (x > max_x) {
+					max_x = x;
+					predicted_answer = i;
+				}
+			}
+
+			std::cout << " # guessed " << predicted_answer << " with " << max_x * 100 << "% confidence\n";
+		}
+		last_space_state = current_space_state;
+
+		draw_grid(inp, r);
+
+		SDL_Delay(16);
 	}
 }
