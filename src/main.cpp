@@ -6,6 +6,7 @@
 #include "draw.h"
 #include "io.h"
 #include "neural_network.h"
+#include "processing.h"
 #include "train.h"
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -79,17 +80,19 @@ int main(int argc, char *argv[]) {
 		yy = std::clamp(yy, 0, (int)GRID_SIZE - 1);
 
 		if ((mouse_state & 0b1) == 0b1) {
-			const float RADIUS = 1.5;
+			const float RADIUS = 1.5f;
 			for (int dx = -RADIUS; dx <= RADIUS; dx++) {
 				for (int dy = -RADIUS; dy <= RADIUS; dy++) {
 					int px = std::clamp(xx + dx, 0, (int)GRID_SIZE - 1);
 					int py = std::clamp(yy + dy, 0, (int)GRID_SIZE - 1);
 
-					float strength = (float)RADIUS * 1.3f - std::sqrt((float)dx * (float)dx + (float)dy * (float)dy);
-					strength /= (float)RADIUS;
-					strength = std::clamp(strength, 0.0f, 1.0f);
+					float d = std::sqrt((float)dx * (float)dx + (float)dy * (float)dy);
+					// float strength = (float)RADIUS * 1.3f - std::sqrt((float)dx * (float)dx + (float)dy * (float)dy);
+					// strength /= (float)RADIUS;
+					// strength = std::clamp(strength, 0.0f, 1.0f);
 
 					size_t pos = px + py * GRID_SIZE;
+					float strength = d <= RADIUS ? 1.0f : 0.0f;
 					inp[pos] = std::max(inp[pos], strength);
 				}
 			}
@@ -105,6 +108,7 @@ int main(int argc, char *argv[]) {
 
 		bool current_space_state = key_states[SDL_SCANCODE_SPACE];
 		if (current_space_state && !last_space_state) {
+			preprocess_grid(inp);
 			std::array<float, NUM_OUTPUTS> outcome = nn.feed(inp);
 
 			float max_x = 0.0f;
