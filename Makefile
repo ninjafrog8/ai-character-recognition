@@ -2,7 +2,10 @@
 
 BUILD_DIR = build
 EXE_PATH = $(BUILD_DIR)/bin/application.exe
+
+TRAIN_PATH = $(BUILD_DIR)/bin/run_train.exe
 SDL_DIR = "C:/Users/tomas/dev-26-4-26/SDL"
+DATASET_DIR = "C:/Users/tomas/Downloads/archive (1)/mnist_train.csv"
 
 all: build
 
@@ -19,6 +22,9 @@ rebuild: clean reload build
 
 run:
 	$(EXE_PATH)
+
+train:
+	$(TRAIN_PATH) $(DATASET_DIR)
 
 clean:
 	ninja -C $(BUILD_DIR) -t clean
