@@ -7,6 +7,11 @@ This project is an implementation of a 28x28 grayscale pixel digit classificatio
 It contains an executable for both training a neural network with a dataset and saving it, and an executable to load a model and try it out by letting you draw onto a window.  
 It uses SDL to handle window creation, files, and input.
 
+##### Why I built this 
+
+I have always wanted to understand neural networks at a lower level - I thought this would be a very good project as digit recognition has commonly been done before - it would be easy to find resources to consult if needed however it still holds some challenge, its visual and interesting (you can play with it) but also I thoguht it would be meaningful enough as digit recognition and classification problems in general are very useful yet representitive of neural networks
+Digit classification has a good amount of depth, but I personally just thought it was cool to do something that uses images as an input (bigger input is cooler) as I really wanted to play with and explore how machines process images - having to view them as just a list of 1D numbers is so different for us - and I just think its interesting how complicated it is for a computer to analyse an image due to it being more unpredictable while something like that is intuitive for us
+
 ##### Files
 
 
@@ -134,3 +139,7 @@ site etc
 
 AI model used for explaining and researching
 google/gemini-flash-3.6 29/7/26
+
+##### Setup and dependencies
+See SETUP.md for running the project and any project dependencies
+
