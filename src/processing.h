@@ -5,6 +5,10 @@
 
 inline void preprocess_grid(const std::span<float, NUM_INPUTS> input) {
 	// blur
+	std::array<float, NUM_INPUTS> buffer = {};
+
+	std::copy(input.begin(), input.end(), buffer.begin());
+
 	for (int y = 0; y < GRID_SIZE; y++) {
 		for (int x = 0; x < GRID_SIZE; x++) {
 			int neighbours = 0;
@@ -15,7 +19,7 @@ inline void preprocess_grid(const std::span<float, NUM_INPUTS> input) {
 					float px = x + dx;
 					if (0 <= px && px < GRID_SIZE && 0 <= py && py < GRID_SIZE) {
 						neighbours++;
-						sum_strength += input[py * GRID_SIZE + px];
+						sum_strength += buffer[py * GRID_SIZE + px];
 					}
 				}
 			}
@@ -50,7 +54,7 @@ inline void preprocess_grid(const std::span<float, NUM_INPUTS> input) {
 	int offset_x = std::round(target_x - center_x);
 	int offset_y = std::round(target_y - center_y);
 
-	std::array<float, NUM_INPUTS> buffer = {};
+	buffer = {};
 	for (int y = 0; y < GRID_SIZE; y++) {
 		for (int x = 0; x < GRID_SIZE; x++) {
 			float value = input[y * GRID_SIZE + x];

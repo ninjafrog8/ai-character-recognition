@@ -80,7 +80,7 @@ int main(int argc, char *argv[]) {
 		yy = std::clamp(yy, 0, (int)GRID_SIZE - 1);
 
 		if ((mouse_state & 0b1) == 0b1) {
-			const float RADIUS = 1.5f;
+			const float RADIUS = 1.4f;
 			for (int dx = -RADIUS; dx <= RADIUS; dx++) {
 				for (int dy = -RADIUS; dy <= RADIUS; dy++) {
 					int px = std::clamp(xx + dx, 0, (int)GRID_SIZE - 1);
@@ -128,6 +128,6 @@ int main(int argc, char *argv[]) {
 
 		draw_grid(inp, r);
 
-		SDL_Delay(16);
+		SDL_Delay(4);
 	}
 }
