@@ -2,6 +2,9 @@
 #### Video Demo: TODO
 #### Description
 
+##### How to run it
+See SETUP.md for running the project and any project dependencies
+
 ##### Why I built this 
 
 I have always wanted to understand neural networks at a lower level - I thought this would be a very good project as digit recognition has commonly been done before - it would be easy to find resources to consult if needed however it still holds some challenge, its visual and interesting (you can play with it) but also I thoguht it would be meaningful enough as digit recognition and classification problems in general are very useful yet representitive of neural networks
@@ -140,6 +143,4 @@ site etc
 AI model used for explaining and researching
 google/gemini-flash-3.6 29/7/26
 
-##### Setup and dependencies
-See SETUP.md for running the project and any project dependencies
 
