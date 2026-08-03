@@ -1,4 +1,5 @@
-# Digit classification neural network
+# digit-classification-neural-network
+
 #### Video Demo: TODO
 #### Description
 
