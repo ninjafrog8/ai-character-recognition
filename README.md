@@ -1,6 +1,6 @@
-# digit-classification-neural-network
+# digit-classification-neural-network (for my CS50 final project)
 
-#### Video Demo: TODO
+#### Video Demo: https://youtu.be/k4kEK4qfY2I
 #### Description
 
 ##### How to run it
@@ -138,3 +138,5 @@ https://www.kaggle.com/datasets/oddrationale/mnist-in-csv
 
 AI model used for explaining and researching
 google/gemini-flash-3.6 29/7/26
+
+And of course quite a bit of googling
